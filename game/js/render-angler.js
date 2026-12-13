@@ -1,5 +1,5 @@
 import {c,path,oval,label,ink,gold,paper,box} from './ink.js'
-import {drawFish} from './render-fish.js'
+import {drawFish,swimmer} from './render-fish.js'
 import {ripples,splash} from './render-water.js'
 import {arcPoint,lureDepth} from './cast-physics.js'
 import {telegraphDuration,hookWindow} from './bite-reading.js'
@@ -42,14 +42,15 @@ export function drawAnglerAndLine(g,t) {
     oval(345,273,6,6,ink)
     const x=landed?606:445+f.line*4.5+f.direction*32*Math.sin(age*3)
     const y=landed?288:552+Math.cos(age*4)*18
-    if(landed)splash(892,487,1,t)
-    else if(f.running)splash(x,479,.58,t)
+    const length=landed?344:202
+    if(landed)splash(892,487,length,t)
+    else if(f.running)splash(x+length*.32,484,length,t)
     const line='M'+tx+' '+ty+' L'+x+' '+y
     path(line,null,ink,4+load*2)
     path(line,null,landed?'#fffa99':color,1.3+load*1.8)
-    if(landed)drawFish(g.catch.fish,x,y,344,.42)
+    if(landed)drawFish(g.catch.fish,x,y,length,.42)
     else {
-      drawFish(g.target.fish,x,y,185,.18,'#051f2b')
+      drawFish(g.target.fish,x,y,length,.18)
       oval(x+74,y-89,42,24,ink)
       label(f.running?(f.direction>0?'→':'←'):'• • •',x+74,y-91,38,gold)
     }
@@ -73,7 +74,7 @@ export function drawAnglerAndLine(g,t) {
     if(p!=='flight'){
       ripples(x,484,31+progress*24)
       const side=x>895?-1:1
-      drawFish(fish,x+side*(bite?Math.max(0,1-progress)*106:106+100*(1-age/1.35)),bottom,136,side*Math.sin(age*4)*.25,'#03222e',side<0)
+      swimmer(fish,x+side*(bite?Math.max(0,1-progress)*106:106+100*(1-age/1.35)),bottom,136,side*Math.sin(age*4)*.25,side<0)
       oval(x,bottom,6,6,gold)
     }
     oval(x,y,9,15,'#ff5035',ink,3)

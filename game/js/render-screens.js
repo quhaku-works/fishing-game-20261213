@@ -41,7 +41,7 @@ function landing(g){
   g.log.slice(-4).forEach((e,i)=>{
     const y=55+i*39
     if(e===last)box(909,y-19,337,38,gold)
-    drawFish(e.fish,917,y,54,0,ink)
+    drawFish(e.fish,917,y,54,0,{stamp:true})
     label(e.fish.name,982,y,22,ink,'left',177)
     label((e===last?'+':'')+'$'+e.value,1235,y,23,ink,'right',76)
   })
@@ -98,8 +98,13 @@ function logbook(g){
   button('escape','BACK',658,42,120,44)
   species.forEach((f,i)=>{
     const x=44+i%6*123,y=103+Math.floor(i/6)*82,seen=g.dex.has(i)
-    box(x,y,119,78,seen?'#ffdf99':'#dfd4b3')
-    drawFish(f,x+15,y+36,89,0,seen?null:'#28454b')
+    const cutout='#dfd4b3'
+    box(x,y,119,78,seen?'#ffdf99':cutout)
+    if(seen)drawFish(f,x+15,y+36,89)
+    else{
+      const size=Math.min(102,6800/(f.height+f.fin+8))
+      drawFish(f,x+(119-size)/2,y+39+f.fin*size/260,size,0,{cutout})
+    }
     if(seen)label(f.name,x+60,y+67,14,ink,'center',114)
   })
   sheet(818,23,437,754)

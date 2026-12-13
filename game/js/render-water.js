@@ -1,7 +1,7 @@
 import {c,ink,paper,gold,box,oval,path,local,wash,label} from './ink.js'
 import {seededRandom} from './rng.js'
 import {SPECIES_CATALOG_48 as fish} from './species-catalog.js'
-import {drawFish} from './render-fish.js'
+import {swimmer} from './render-fish.js'
 import {candidatePool} from './bite-reading.js'
 const skies=[
  ['#e97249','#ffb852','#ffe59b','#ba634b','#60464a','#258f8f'],
@@ -18,15 +18,25 @@ export function drawHarbor(g,t) {
     backdrop.width=1280;backdrop.height=800
     backdrop.getContext('2d').drawImage(c.canvas,0,0)
   }else c.drawImage(backdrop,0,0)
+  // Two shoals drift at different depths between the pilings and reeds.
+  for(const [cx,cy,scale] of [[370,566,.86],[825,717,.77]]){
+    local(cx+23*Math.sin(t*.6+cy),cy,-.16,scale,scale,()=>{
+      for(let j=0;j<11;j++){
+        const x=j*13,y=Math.sin(j*4.1)*(18+j%3*5)+4*Math.sin(t*3+j)
+        local(x,y,0,.72+j%4*.11,1,()=>{
+          path('M0 0 Q7 -7 19 0 L25 -4 L23 0 L25 4 L19 1 Q7 6 0 0Z','#85cec99c')
+          path('M3 0 Q7 -2 16 0',null,'#fff3c2aa',1.5)
+        })
+      }
+    })
+  }
   const pool=[...new Set([4,6,9,2].flatMap(d=>candidatePool(g,d)))]
   const ids=g.spot===0&&g.time===0?[0,1,2]:Array.from({length:g.spot===2?6:3},(_,i)=>pool[i%pool.length].id)
   ids.forEach((id,i)=>{
     const right=i%2===1
-    const x=[545,660,868,400,967,995][i]+Math.sin(t*.8+i)*33
-    const y=[585,690,605,670,720,555][i]+Math.sin(t+i)*9
-    c.save();c.globalAlpha=.66
-    drawFish(fish[id],x,y,[151,186,135,90,116,78][i],Math.sin(i+t*.85)*.13,'#021e2a',right)
-    c.restore()
+    const x=[545,660,812,426,982,804][i]+Math.sin(t*.8+i)*33
+    const y=[585,690,645,694,740,756][i]+Math.sin(t+i)*9
+    swimmer(fish[id],x,y,[151,186,135,90,116,78][i],Math.sin(i+t*.85)*.13,right)
     if(i<3)ripples(x,503+i*12,42+Math.cos(t*2+i)*12)
     if(g.time===2&&i<2){
       box(x-57,y-57,114,26,gold)
@@ -138,8 +148,9 @@ function paintSkyAndSea(g) {
 export function ripples(x,y,size) {
   for(let i=1;i<4;i++)oval(x,y,size*i*.48,size*i*.07,null,'#bcfff5a6',2)
 }
-export function splash(x,y,s,t) {
+export function splash(x,y,length,t) {
   const r=seededRandom(730)
+  const s=Math.sqrt(length/270)
   local(x,y,0,s,s,()=>{
     ripples(0,5,133)
     for(let i=0;i<24;i++){
