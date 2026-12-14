@@ -1,9 +1,29 @@
 import {c,path,oval,label,ink,gold,paper,box} from './ink.js'
 import {drawFish,swimmer} from './render-fish.js'
-import {ripples,splash} from './render-water.js'
+import {coverShot,ripples,splash} from './render-water.js'
 import {arcPoint,lureDepth} from './cast-physics.js'
 import {telegraphDuration,hookWindow} from './bite-reading.js'
 import {SPOT_SCHEDULE_6 as spots} from './spot-schedule.js'
+function coverTension(load,limit){
+  const x=401,y=299,r=77
+  c.save()
+  c.lineCap='butt'
+  function band(from,to,width,color){
+    c.beginPath()
+    c.arc(x,y,r,Math.PI*(1+from),Math.PI*(1+to))
+    c.lineWidth=width;c.strokeStyle=color;c.stroke()
+  }
+  path('M312 301 A89 89 0 0 1 490 301 V347 H312Z',paper,ink,4)
+  band(0,1,24,ink)
+  band(0,load,15,gold)
+  band(.9,1,15,'#ed4026')
+  const angle=Math.PI*load
+  path('M401 299 l'+(-67*Math.cos(angle))+' '+(-67*Math.sin(angle)),null,ink,6)
+  oval(x,y,8,8,gold,ink,4)
+  label('TENSION',x,268,22,ink,'center',98)
+  label(Math.ceil(load*limit)+' / '+limit,x,327,32)
+  c.restore()
+}
 export function drawAnglerAndLine(g,t) {
   const {phase:p,range:r,age,fight:f}=g
   const landed=p==='landed',fight=p==='fight'
@@ -34,12 +54,15 @@ export function drawAnglerAndLine(g,t) {
   oval(240,318,14,14,ink);oval(240,318,9,9,gold);oval(240,318,5,5,ink)
   if(landed||fight){
     const color=load>.9?'#ff4e31':load>.68?'#ffe15e':'#a8ffde'
-    c.beginPath();c.arc(345,272,42,Math.PI,2*Math.PI)
-    c.strokeStyle=ink;c.lineWidth=15;c.stroke()
-    c.beginPath();c.arc(345,272,42,Math.PI,Math.PI*(1+load))
-    c.lineWidth=8;c.strokeStyle=color;c.stroke()
-    path('M345 273 l'+(-32*Math.cos(Math.PI*load))+' '+(-32*Math.sin(Math.PI*load)),null,ink,4)
-    oval(345,273,6,6,ink)
+    if(coverShot)coverTension(load,g.tackle.limit)
+    else {
+      c.beginPath();c.arc(345,272,42,Math.PI,2*Math.PI)
+      c.strokeStyle=ink;c.lineWidth=15;c.stroke()
+      c.beginPath();c.arc(345,272,42,Math.PI,Math.PI*(1+load))
+      c.lineWidth=8;c.strokeStyle=color;c.stroke()
+      path('M345 273 l'+(-32*Math.cos(Math.PI*load))+' '+(-32*Math.sin(Math.PI*load)),null,ink,4)
+      oval(345,273,6,6,ink)
+    }
     const x=landed?606:445+f.line*4.5+f.direction*32*Math.sin(age*3)
     const y=landed?288:552+Math.cos(age*4)*18
     const length=landed?344:202
